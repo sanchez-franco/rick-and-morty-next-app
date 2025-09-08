@@ -1,67 +1,59 @@
-// app/characters/page.tsx
-'use client'; // This directive indicates that this module should be treated as a Client Component
+'use client';
 
-import { useRouter } from 'next/navigation'; // Use next/navigation for App Router
+import { observer } from 'mobx-react-lite';
+import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 import CharacterGrid from '../components/CharacterGrid';
 import Layout from '../components/Layout';
-import { useAppContext } from '../context/AppContext';
+import { appStore } from '../stores/AppStore';
 
-const CharactersPage: React.FC = () => {
-	const { auth, characters, charactersLoading, charactersError, fetchCharacters } = useAppContext();
-	const { isAuthenticated, logout } = auth;
-	const router = useRouter();
+const CharactersPage: React.FC = observer(() => {
+    const router = useRouter();
 
-	useEffect(() => {
-		// Client-side authentication check
-		if (typeof window !== 'undefined') {
-			const token = localStorage.getItem('authToken');
-			if (!isAuthenticated && !token) {
-				router.push('/(auth)'); // Redirect to login if not authenticated
-			} else if (!isAuthenticated && token) {
-				// If token exists but Redux state not updated (e.g., page refresh), set isAuthenticated
-				// This scenario is now handled by the AppProvider's initial useEffect if it was the old Redux.
-				// With current Context, this check already happened in AppProvider.
-				// If isAuthenticated is false despite a token, it means login wasn't successful or cleared.
-			}
-		}
-	}, [isAuthenticated, router]);
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const token = localStorage.getItem('authToken');
+            if (!appStore.isAuthenticated && !token) {
+                router.push('/');
+            }
+        }
+    }, [appStore.isAuthenticated, router]);
 
-	useEffect(() => {
-		if (isAuthenticated && characters.length === 0 && !charactersLoading && !charactersError) {
-			fetchCharacters();
-		}
-	}, [isAuthenticated, characters.length, fetchCharacters, charactersLoading, charactersError]);
+    useEffect(() => {
+        if (appStore.isAuthenticated && appStore.characters.length === 0 && !appStore.charactersLoading && !appStore.charactersError) {
+            appStore.fetchCharacters();
+        }
+    }, [appStore.isAuthenticated, appStore.characters.length, appStore.charactersLoading, appStore.charactersError]);
 
-	const handleLogout = () => {
-		logout();
-		router.push('/(auth)'); // Redirect to login page after logout
-	};
+    const handleLogout = () => {
+        appStore.logout();
+        router.push('/'); 
+    };
 
-	if (!isAuthenticated) {
-		return (
-			<Layout>
-				<div className='redirect-message'>
-					<p>Redirecting to login...</p>
-				</div>
-			</Layout>
-		);
-	}
+    if (!appStore.isAuthenticated) {
+        return (
+            <Layout>
+                <div className='redirect-message'>
+                    <p>Redirecting to login...</p>
+                </div>
+            </Layout>
+        );
+    }
 
-	return (
-		<Layout>
-			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-				<h1 className='page-heading text-gradient teal-cyan'>Rick and Morty Characters</h1>
-				<button onClick={handleLogout} className='btn-logout'>
-					Logout
-				</button>
-			</div>
+    return (
+        <Layout>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                <h1 className='page-heading text-gradient teal-cyan'>Rick and Morty Characters</h1>
+                <button onClick={handleLogout} className='btn-logout'>
+                    Logout
+                </button>
+            </div>
 
-			{charactersLoading && <p className='loading-message'>Loading characters...</p>}
-			{charactersError && <p className='error-message'>Error: {charactersError}</p>}
-			{!charactersLoading && !charactersError && <CharacterGrid characters={characters} />}
-		</Layout>
-	);
-};
+            {appStore.charactersLoading && <p className='loading-message'>Loading characters...</p>}
+            {appStore.charactersError && <p className='error-message'>Error: {appStore.charactersError}</p>}
+            {!appStore.charactersLoading && !appStore.charactersError && <CharacterGrid characters={appStore.characters} />}
+        </Layout>
+    );
+});
 
 export default CharactersPage;
