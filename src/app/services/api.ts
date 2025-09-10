@@ -8,14 +8,14 @@ interface LoginResponse {
 	token?: string;
 }
 
+const API_BASE_URL = 'http://localhost:3001'; 
+
 export const simulateLogin = async (username: string, password: string): Promise<LoginResponse> => {
-	// This function now calls our Next.js API route for login
-	const response = await axios.post<LoginResponse>('/api/login', { username, password });
+	const response = await axios.post<LoginResponse>(`${API_BASE_URL}/auth/login`, { username, password });
 	return response.data;
 };
 
 export const fetchRickAndMortyCharactersAPI = async (): Promise<Character[]> => {
-	// This function now calls our Next.js API route for characters
-	const response = await axios.get<CharacterApiResponse>('/api/characters');
+	const response = await axios.get<CharacterApiResponse>(`${API_BASE_URL}/characters`);
 	return response.data.results;
 };

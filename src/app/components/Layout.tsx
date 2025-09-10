@@ -1,5 +1,5 @@
 // app/components/Layout.tsx
-'use client'; // This directive indicates that this module should be treated as a Client Component
+'use client'; 
 
 import React from 'react';
 import { LayoutProps } from '../types';

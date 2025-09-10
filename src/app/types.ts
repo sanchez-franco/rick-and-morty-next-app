@@ -30,23 +30,6 @@ interface CharacterApiResponse {
   results: Character[];
 }
 
-interface AuthContextType {
-  isAuthenticated: boolean;
-  token: string | null;
-  loading: boolean;
-  error: string | null;
-  login: (username: string, password: string) => Promise<boolean>;
-  logout: () => void;
-}
-
-interface AppContextType {
-  auth: AuthContextType;
-  characters: Character[];
-  charactersLoading: boolean;
-  charactersError: string | null;
-  fetchCharacters: () => Promise<void>;
-}
-
 interface LayoutProps {
   children: React.ReactNode;
 }
@@ -62,8 +45,6 @@ interface CharacterGridProps {
 export type {
   Character,
   CharacterApiResponse,
-  AuthContextType,
-  AppContextType,
   LayoutProps,
   CharacterCardProps,
   CharacterGridProps,
